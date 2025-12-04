@@ -29,7 +29,7 @@ export default function UserPage() {
     };
     fetchData();
   }, []);
-
+  
   // Toggle todo completed
   const handleToggle = async (id: string) => {
     const updated = await apiFetch<Todo>(`/api/todos/${id}/toggle`, { method: "PATCH" });

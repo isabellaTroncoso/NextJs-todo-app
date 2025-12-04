@@ -12,34 +12,35 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<boolean>(false);
   const router = useRouter();
-
+  
   const handleSubmit = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    setError(null);
-    setSuccess(false);
+  if (e) e.preventDefault();
+  setError(null);
+  setSuccess(false);
 
-    const payload: LoginRequest = { username, password };
+  const payload: LoginRequest = { username, password };
 
-    const res = await apiFetch<AuthResponse>("/api/auth/login", {
+  try {
+    await apiFetch<AuthResponse>("/api/auth/login", {
       method: "POST",
       body: JSON.stringify(payload),
     });
 
-    if (!res) {
-      setError("Login failed (network or server error).");
+    setSuccess(true);
+    router.push("/user");
+
+  } catch (err: any) {
+    console.error("Login error:", err);
+
+    if (err.body?.errors?.length > 0) {
+      setError(err.body.errors[0].message);
       return;
     }
-
-    // api returns token + username on success; if res.message exists show it
-    if ((res as any).message) {
-      // sometimes register returns message etc.
-    }
     
-    setSuccess(true);
-    // Redirect to user todos (match your flow)
-    router.push("/user"); // adjust route if different; simpler: "/user"
-  };
-
+    setError(err.message || "Login failed");
+  }
+};
+  
   return (
     <div className="bg-gray-100 min-h-screen flex items-center justify-center">
       <form onSubmit={handleSubmit} className="bg-white p-8 rounded-2xl shadow-md w-full max-w-md space-y-5">
@@ -53,7 +54,7 @@ export default function LoginPage() {
           <input id="username" value={username} onChange={(e) => setUsername(e.target.value)} type="text"
             className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
         </div>
-
+        
         <div>
           <label htmlFor="password" className="block text-gray-700 font-medium mb-1">Password</label>
           <input id="password" value={password} onChange={(e) => setPassword(e.target.value)} type="password"

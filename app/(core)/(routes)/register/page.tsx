@@ -13,31 +13,32 @@ export default function RegisterPage() {
   const router = useRouter();
 
   const handleSubmit = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    setError(null);
-    setSuccess(false);
+  if (e) e.preventDefault();
+  setError(null);
+  setSuccess(false);
 
-    const payload: RegisterRequest = { username, password };
+  const payload: RegisterRequest = { username, password };
 
-    const res = await apiFetch<{ success?: boolean; message?: string }>("/api/auth/register", {
+  try {
+    const res = await apiFetch<{ message: string }>("/api/auth/register", {
       method: "POST",
       body: JSON.stringify(payload),
     });
 
-    if (!res) {
-      setError("Registration failed (server or network).");
-      return;
-    }
-
-    if ((res as any).success === false) {
-      setError((res as any).message ?? "Registration failed");
-      return;
-    }
-
     setSuccess(true);
-    // Redirect to login after short delay
-    setTimeout(() => router.push("/login"), 800); // or router.push("/login")
-  };
+    setTimeout(() => router.push("/login"), 800);
+
+  } catch (err: any) {
+    console.error("Register error:", err);
+
+    if (err.body?.errors?.length > 0) {
+      setError(err.body.errors[0].message);
+      return;
+    }
+
+    setError(err.message || "Registration failed");
+  }
+};
   
   return (
     <div className="bg-gray-100 min-h-screen flex items-center justify-center">

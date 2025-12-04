@@ -13,15 +13,21 @@ export default function TodoEditPage() {
   const [todo, setTodo] = useState<Todo | null>(null);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  
 
   useEffect(() => {
     if (!todoId) return;
     const fetchTodo = async () => {
-      const data = await apiFetch<Todo>(`/api/todos/${todoId}`);
-      if (data) {
-        setTodo(data);
-        setTitle(data.title);
-        setDescription(data.description ?? "");
+      try {
+        const data = await apiFetch<Todo>(`/api/todos/${todoId}`);
+        if (data) {
+          setTodo(data);
+          setTitle(data.title);
+          setDescription(data.description ?? "");
+        }
+      } catch (err: any) {
+        setError(err.body?.errors?.[0]?.message || err.message || "Failed to fetch todo");
       }
     };
     fetchTodo();
@@ -29,14 +35,23 @@ export default function TodoEditPage() {
 
   const handleUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
+
     if (!todoId) return;
 
-    const res = await apiFetch(`/api/todos/${todoId}`, {
-      method: "PUT",
-      body: JSON.stringify({ title, description }),
-    });
-
-    if (res) router.push("/user");
+    try {
+      const res = await apiFetch(`/api/todos/${todoId}`, {
+        method: "PUT",
+        body: JSON.stringify({ title, description }),
+      });
+      router.push("/user");
+    } catch (err: any) {
+      if (err.body?.errors?.length > 0) {
+        setError(err.body.errors[0].message);
+        return;
+      }
+      setError(err.message || "Failed to update todo");
+    }
   };
 
   if (!todo) return <div className="p-8">Loading…</div>;
@@ -45,6 +60,13 @@ export default function TodoEditPage() {
     <div className="bg-gray-100 min-h-screen p-8 flex justify-center">
       <div className="bg-white p-6 rounded-2xl shadow-md w-full max-w-md">
         <h1 className="text-2xl font-bold mb-4 text-gray-900">Edit Todo</h1>
+        
+        {error && (
+          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+            {error}
+          </div>
+        )}
+
         <form onSubmit={handleUpdate} className="space-y-4">
           <input
             type="text"
@@ -69,4 +91,5 @@ export default function TodoEditPage() {
     </div>
   );
 }
+
 
