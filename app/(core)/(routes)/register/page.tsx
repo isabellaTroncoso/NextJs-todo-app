@@ -29,7 +29,7 @@ export default function RegisterPage() {
     setTimeout(() => router.push("/login"), 800);
 
   } catch (err: any) {
-    console.error("Register error:", err);
+   // console.error("Register error:", err);
 
     if (err.body?.errors?.length > 0) {
       setError(err.body.errors[0].message);

@@ -30,7 +30,7 @@ export default function LoginPage() {
     router.push("/user");
 
   } catch (err: any) {
-    console.error("Login error:", err);
+    //console.error("Login error:", err);
 
     if (err.body?.errors?.length > 0) {
       setError(err.body.errors[0].message);
