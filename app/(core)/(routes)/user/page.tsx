@@ -56,14 +56,34 @@ export default function UserPage() {
   };
 
   // Admin: delete user
-  const handleDeleteUser = async (id: string) => {
-    if (!confirm("Delete this user?")) return;
-    await apiFetch(`/api/admin/delete-user/${id}`, { method: "DELETE" });
-    setUsers(users.filter(u => u.id !== id));
-  };
+const handleDeleteUser = async (id: string) => {
+  if (!confirm("Delete this user?")) return;
+
+  try {
+    const res = await apiFetch<{ success: boolean; message: string }>(
+      `/api/admin/delete-user/${id}`,
+      { method: "DELETE" }
+    );
+
+    alert(res.message || "User deleted successfully");
+
+    // Uppdatera state om deletion lyckades
+    if (res.success) {
+      setUsers(users.filter(u => u.id !== id));
+    }
+  } catch (err: any) {
+    // Hantera fel från backend
+    if (err.body?.message) {
+      alert(err.body.message);
+    } else {
+      alert(err.message || "Failed to delete user");
+    }
+  }
+};
+  
 
   if (!currentUser) return <div className="p-8">Loading…</div>;
-
+  
   return (
     <div className="bg-gray-100 min-h-screen p-8">
       <div className="flex justify-end mb-4">
